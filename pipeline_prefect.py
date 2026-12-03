@@ -31,6 +31,7 @@ CODE_FILES = [
     "git_sync.py",
     "orchestration_prefect.py",
     "deploiement_prefect.py",
+    "webhook_receiver.py",
 ]
 
 
