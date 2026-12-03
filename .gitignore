@@ -1,0 +1,69 @@
+
+# Environnements virtuels
+venv/
+.venv/
+env/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Tests et couverture
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Dataset et predictions
+*.csv
+*.parquet
+
+# Modeles Machine Learning
+*.joblib
+*.pkl
+*.pickle
+
+# Jupyter
+.ipynb_checkpoints/
+
+# MLflow
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Prefect
+.prefect/
+prefect.db
+
+# Bases de donnees
+*.db
+*.sqlite
+*.sqlite3
+
+# Configuration sensible
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+ngrok.yml
+ngrok.yaml
+
+# Logs
+*.log
+
+# Configuration IDE
+.vscode/
+.idea/
+
+# Fichiers systeme
+.DS_Store
+Thumbs.db
+
+# Fichiers temporaires
+*.tmp
+*.bak
