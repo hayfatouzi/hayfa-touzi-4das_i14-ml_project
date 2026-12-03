@@ -1,7 +1,7 @@
 from prefect import serve
 from prefect.schedules import Cron
 
-from pipeline_prefect import (
+from orchestration_prefect import (
     flow_all,
     flow_train,
     flow_predict,
@@ -102,8 +102,7 @@ def main():
     )
 
     # ======================================
-    # ENREGISTREMENT ET EXECUTION
-    # DES SEPT DEPLOIEMENTS
+    # ENREGISTREMENT DES DEPLOIEMENTS
     # ======================================
 
     serve(

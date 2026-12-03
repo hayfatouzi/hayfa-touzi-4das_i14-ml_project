@@ -28,6 +28,9 @@ CODE_FILES = [
     "model_pipeline.py",
     "main.py",
     "pipeline_prefect.py",
+    "git_sync.py",
+    "orchestration_prefect.py",
+    "deploiement_prefect.py",
 ]
 
 

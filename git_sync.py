@@ -24,12 +24,13 @@ def run_git(*args):
     """Execute une commande Git dans le projet."""
 
     result = subprocess.run(  # nosec B603
-        ["git", *args],
+        ["/usr/bin/git", *args],
         cwd=PROJECT_DIR,
         capture_output=True,
         text=True,
         check=True,
         shell=False,
+        timeout=120,
     )
 
     return result.stdout.strip()
