@@ -73,3 +73,6 @@ mlflow.db
 mlruns/
 mlartifacts/
 mlflow.log
+
+# Fichiers temporaires des editeurs
+*.swp
