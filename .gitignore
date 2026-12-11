@@ -67,3 +67,9 @@ Thumbs.db
 # Fichiers temporaires
 *.tmp
 *.bak
+
+# MLflow
+mlflow.db
+mlruns/
+mlartifacts/
+mlflow.log

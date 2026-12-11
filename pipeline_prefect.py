@@ -31,6 +31,7 @@ CODE_FILES = [
     "git_sync.py",
     "orchestration_prefect.py",
     "deploiement_prefect.py",
+    "app.py",
     "streamlit_app.py",
     "webhook_receiver.py",
 ]
@@ -160,12 +161,19 @@ def task_prepare_data(fit_scaler=True):
 
 
 @task(name="Train model", cache_policy=NO_CACHE)
-def task_train_model(x_train, y_train):
-    model = train_model(x_train, y_train)
+def task_train_model(x_train, y_train, n_estimators=100):
+
+    model, run_id = train_model(
+        x_train,
+        y_train,
+        n_estimators=n_estimators,
+        tracking=True,
+    )
 
     get_run_logger().info("Model trained successfully")
+    get_run_logger().info(f"MLflow run ID: {run_id}")
 
-    return model
+    return model, run_id
 
 
 # ==========================================
@@ -203,8 +211,14 @@ def task_load_model():
 
 
 @task(name="Evaluate model", cache_policy=NO_CACHE)
-def task_evaluate_model(model, x_test, y_test):
-    accuracy = evaluate_model(model, x_test, y_test)
+def task_evaluate_model(model, x_test, y_test, run_id=None):
+
+    accuracy = evaluate_model(
+        model,
+        x_test,
+        y_test,
+        run_id=run_id,
+    )
 
     get_run_logger().info(f"Model accuracy: {accuracy:.4f}")
 
@@ -326,7 +340,8 @@ def task_start_ui():
 
 
 @flow(name="all", log_prints=True)
-def flow_all():
+def flow_all(n_estimators=100):
+
     logger = get_run_logger()
 
     logger.info("Starting complete MLOps pipeline")
@@ -343,14 +358,23 @@ def flow_all():
     # Preparation des donnees
     x_train, x_test, y_train, y_test = task_prepare_data(fit_scaler=True)
 
-    # Entrainement
-    model = task_train_model(x_train, y_train)
+    # Entrainement avec MLflow
+    model, run_id = task_train_model(
+        x_train,
+        y_train,
+        n_estimators,
+    )
 
-    # Sauvegarde
+    # Sauvegarde du modele
     task_save_model(model)
 
-    # Evaluation
-    accuracy = task_evaluate_model(model, x_test, y_test)
+    # Evaluation dans le meme run MLflow
+    accuracy = task_evaluate_model(
+        model,
+        x_test,
+        y_test,
+        run_id,
+    )
 
     logger.info("Complete pipeline finished successfully")
 
@@ -363,18 +387,23 @@ def flow_all():
 
 
 @flow(name="train", log_prints=True)
-def flow_train():
+def flow_train(n_estimators=100):
     logger = get_run_logger()
 
     logger.info("Starting model training")
 
-    x_train, _, y_train, _ = task_prepare_data(fit_scaler=True)
+    x_train, x_test, y_train, y_test = task_prepare_data(fit_scaler=True)
 
-    model = task_train_model(x_train, y_train)
+    model, run_id = task_train_model(x_train, y_train, n_estimators)
 
     task_save_model(model)
 
+    accuracy = task_evaluate_model(model, x_test, y_test, run_id)
+
+    logger.info(f"MLflow run ID: {run_id}")
     logger.info("Training finished successfully")
+
+    return accuracy
 
 
 # ==========================================
@@ -497,9 +526,22 @@ def main():
         help="Select the flow to execute",
     )
 
+    parser.add_argument(
+        "--n-estimators",
+        type=int,
+        default=100,
+        help="Number of trees in Random Forest",
+    )
+
     args = parser.parse_args()
 
-    flows[args.flow]()
+    if args.flow in ("train", "all"):
+        if args.n_estimators <= 0:
+            parser.error("--n-estimators must be positive")
+
+        flows[args.flow](n_estimators=args.n_estimators)
+    else:
+        flows[args.flow]()
 
 
 if __name__ == "__main__":
