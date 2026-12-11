@@ -127,6 +127,7 @@ def task_tests():
     run_command(
         "pytest",
         "test_model_pipeline.py",
+        "tests/test_api.py",
         "-v",
         "--cov=model_pipeline",
         "--cov-report=term-missing",
