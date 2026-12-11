@@ -102,13 +102,12 @@ def evaluate_model(model, x_test, y_test):
 # ==========================================
 
 
-def predict(features):
-    """Effectue des prédictions avec le modèle sauvegardé."""
+def predict(features, model=None):
+    """Effectue des prédictions avec le modèle entraîné."""
 
-    # Chargement du modèle
-    model = load_model()
+    if model is None:
+        model = load_model()
 
-    # Prédiction
     prediction = model.predict(features)
 
     return prediction

@@ -4,8 +4,8 @@ scikit-learn
 matplotlib
 jupyter
 mlflow
-fastapi
-uvicorn
+fastapi==0.165.0
+uvicorn==0.54.0
 joblib
 prefect==3.9.6
 black==26.10.1

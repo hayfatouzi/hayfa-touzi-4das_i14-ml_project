@@ -214,6 +214,27 @@ def task_evaluate_model(model, x_test, y_test):
 # ==========================================
 
 
+@task(name="Start FastAPI", cache_policy=NO_CACHE)
+def task_start_api():
+    get_run_logger().info("Starting FastAPI server")
+
+    subprocess.run(  # nosec B603
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--reload",
+            "--host",
+            "0.0.0.0",  # nosec B104
+            "--port",
+            "8000",
+        ],
+        cwd=PROJECT_DIR,
+        check=True,
+    )
+
+
 @task(name="Predict", cache_policy=NO_CACHE)
 def task_predict(features):
     predictions = predict(features)
@@ -360,6 +381,11 @@ def flow_evaluate():
 # ==========================================
 
 
+@flow(name="api", log_prints=True)
+def flow_api():
+    task_start_api()
+
+
 @flow(name="predict", log_prints=True)
 def flow_predict():
     logger = get_run_logger()
@@ -427,6 +453,7 @@ def main():
         "train": flow_train,
         "evaluate": flow_evaluate,
         "predict": flow_predict,
+        "api": flow_api,
         "code": flow_code,
         "install": flow_install,
         "clean": flow_clean,
