@@ -31,6 +31,7 @@ CODE_FILES = [
     "git_sync.py",
     "orchestration_prefect.py",
     "deploiement_prefect.py",
+    "streamlit_app.py",
     "webhook_receiver.py",
 ]
 
@@ -298,6 +299,27 @@ def task_clean():
     logger.info("Temporary files cleaned successfully")
 
 
+@task(name="Start Streamlit", cache_policy=NO_CACHE)
+def task_start_ui():
+    get_run_logger().info("Starting Streamlit")
+
+    subprocess.run(  # nosec B603
+        [
+            sys.executable,
+            "-m",
+            "streamlit",
+            "run",
+            "streamlit_app.py",
+            "--server.port",
+            "8501",
+            "--server.headless",
+            "true",
+        ],
+        cwd=PROJECT_DIR,
+        check=True,
+    )
+
+
 # ==========================================
 # FLOW 1 : PIPELINE COMPLET
 # ==========================================
@@ -443,6 +465,11 @@ def flow_clean():
     task_clean()
 
 
+@flow(name="ui", log_prints=True)
+def flow_ui():
+    task_start_ui()
+
+
 # ==========================================
 # EXECUTION DEPUIS LE TERMINAL
 # ==========================================
@@ -458,6 +485,7 @@ def main():
         "code": flow_code,
         "install": flow_install,
         "clean": flow_clean,
+        "ui": flow_ui,
     }
 
     parser = argparse.ArgumentParser(description="MLOps Pipeline with Prefect")
